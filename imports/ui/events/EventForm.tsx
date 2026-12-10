@@ -101,10 +101,10 @@ const EventForm = () => {
   return (
     <Form form={form} layout="vertical" initialValues={model} onFinish={onFinish} disabled={loading}>
       <Form.Item name="start" label={t('events.startDate')} rules={[{ required: true, type: 'date' }]}>
-        <DatePicker style={styles.datePicker} showTime />
+        <DatePicker style={styles.datePicker} showTime needConfirm={false} />
       </Form.Item>
       <Form.Item name="end" label={t('events.endDate')} rules={[{ required: true, type: 'date' }]}>
-        <DatePicker style={styles.datePicker} showTime />
+        <DatePicker style={styles.datePicker} showTime needConfirm={false} />
       </Form.Item>
       <Form.Item name="name" label={t('common.name')} rules={[{ required: true, type: 'string' }]}>
         <Input placeholder={t('forms.placeholders.enterTitle')} />
