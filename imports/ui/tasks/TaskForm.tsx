@@ -1,5 +1,5 @@
 import { CommentOutlined, SendOutlined } from '@ant-design/icons';
-import { App, Button, Divider, Form, Flex, Input, Listy, Select, Typography } from 'antd';
+import { App, Button, Divider, Empty, Form, Flex, Input, Listy, Select, Typography } from 'antd';
 import dayjs from 'dayjs';
 import { Meteor } from 'meteor/meteor';
 import { Mongo } from 'meteor/mongo';
@@ -143,7 +143,7 @@ export default function TaskForm() {
               )}
             />
           ) : (
-            '-'
+            <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
           )}
           <Input.TextArea
             value={commentText}

@@ -192,7 +192,7 @@ function CommunityNameBlackListSettings({
         {communityNameBlackList.length ? (
           <Listy
             items={communityNameBlackList}
-            rowKey={item => item}
+            rowKey={(item, index) => `${index}-${item}`}
             rowHoverable={false}
             style={BORDERED_LIST_STYLE}
             itemRender={item => (
@@ -266,7 +266,7 @@ function CommunityIdBlackListSettings({
         {communityIdBlackList.length ? (
           <Listy
             items={communityIdBlackList}
-            rowKey={item => item}
+            rowKey={(item, index) => `${index}-${item}`}
             rowHoverable={false}
             style={BORDERED_LIST_STYLE}
             itemRender={item => (

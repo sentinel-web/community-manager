@@ -39,19 +39,18 @@ export default function ProfilePictureInput({ form, profilePictureId }: ProfileP
 
   async function uploadImage(file: Blob) {
     setLoading(true);
-    const base64 = await turnImageFileToBase64(file);
-    setImageSrc(base64);
-    Meteor.callAsync('profilePictures.insert', { value: base64 })
-      .catch((error: Meteor.Error) => {
-        notification.error({
-          message: error.error as string,
-          description: error.message,
-        });
-      })
-      .then(res => {
-        form.setFieldValue(['profile', 'profilePictureId'], res);
-      })
-      .finally(() => setLoading(false));
+    try {
+      const base64 = await turnImageFileToBase64(file);
+      const id = (await Meteor.callAsync('profilePictures.insert', { value: base64 })) as string;
+      // Only point the form at the picture (and preview it) once it is stored.
+      form.setFieldValue(['profile', 'profilePictureId'], id);
+      setImageSrc(base64);
+    } catch (error) {
+      const err = error as Meteor.Error;
+      notification.error({ message: (err.error as string) ?? 'Error', description: err.message });
+    } finally {
+      setLoading(false);
+    }
   }
 
   useEffect(() => {

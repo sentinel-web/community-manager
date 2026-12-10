@@ -52,7 +52,7 @@ const SquadsForm = () => {
 
   return (
     <Form layout="vertical" initialValues={squad} onFinish={onFinish} disabled={loading}>
-      <Form.Item label={t('squads.logo')} name="image" rules={[{ required: false }]}>
+      <Form.Item label={t('squads.logo')}>
         <Upload.Dragger accept="image/*" customRequest={handleCustomRequest} showUploadList={false}>
           {imageSrc ? <img style={{ maxHeight: 140, aspectRatio: '1 / 1' }} src={imageSrc} alt="avatar" /> : <>{t('squads.dragOrClick')}</>}
         </Upload.Dragger>
