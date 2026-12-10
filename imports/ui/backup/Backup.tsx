@@ -1,6 +1,5 @@
 import { CloudDownloadOutlined, CloudUploadOutlined, InboxOutlined, SafetyOutlined, WarningOutlined } from '@ant-design/icons';
-import { Alert, App, Button, Checkbox, Col, Descriptions, Modal, Progress, Row, Space, Typography } from 'antd';
-import Dragger from 'antd/es/upload/Dragger';
+import { Alert, App, Button, Checkbox, Col, Descriptions, Modal, Progress, Row, Space, Typography, Upload } from 'antd';
 import type { RcFile } from 'antd/es/upload/interface';
 import dayjs from 'dayjs';
 import JSZip from 'jszip';
@@ -57,9 +56,7 @@ interface BackupData {
 }
 
 // Wire format: mirrors the return shape of backup.validate
-type ValidationResult =
-  | { valid: true; version: string; timestamp: string; meta: BackupMeta }
-  | { valid: false; error: string };
+type ValidationResult = { valid: true; version: string; timestamp: string; meta: BackupMeta } | { valid: false; error: string };
 
 // Wire format: mirrors RestoreResult from server/apis/backup.server.ts
 interface RestoreResult {
@@ -111,59 +108,62 @@ export default function Backup() {
     }
   }, [t]);
 
-  const handleFileUpload = useCallback(async (file: RcFile): Promise<false | undefined> => {
-    // Validate file size
-    if (file.size > MAX_BACKUP_SIZE) {
-      message.error(t('backup.fileTooLarge'));
-      return false;
-    }
+  const handleFileUpload = useCallback(
+    async (file: RcFile): Promise<false | undefined> => {
+      // Validate file size
+      if (file.size > MAX_BACKUP_SIZE) {
+        message.error(t('backup.fileTooLarge'));
+        return false;
+      }
 
-    try {
-      let data: BackupData;
+      try {
+        let data: BackupData;
 
-      // Check if it's a ZIP file or JSON file
-      if (file.name.endsWith('.zip')) {
-        // Extract JSON from ZIP
-        const zip = await JSZip.loadAsync(file);
-        const jsonFile = zip.file('backup.json');
+        // Check if it's a ZIP file or JSON file
+        if (file.name.endsWith('.zip')) {
+          // Extract JSON from ZIP
+          const zip = await JSZip.loadAsync(file);
+          const jsonFile = zip.file('backup.json');
 
-        if (!jsonFile) {
-          message.error(t('backup.invalidArchive'));
+          if (!jsonFile) {
+            message.error(t('backup.invalidArchive'));
+            return false;
+          }
+
+          const text = await jsonFile.async('string');
+          data = JSON.parse(text) as BackupData;
+        } else if (file.name.endsWith('.json')) {
+          // Legacy support for plain JSON files
+          const text = await file.text();
+          data = JSON.parse(text) as BackupData;
+        } else {
+          message.error(t('backup.invalidFileType'));
           return false;
         }
 
-        const text = await jsonFile.async('string');
-        data = JSON.parse(text) as BackupData;
-      } else if (file.name.endsWith('.json')) {
-        // Legacy support for plain JSON files
-        const text = await file.text();
-        data = JSON.parse(text) as BackupData;
-      } else {
-        message.error(t('backup.invalidFileType'));
-        return false;
-      }
+        // Validate the backup
+        const validation = (await Meteor.callAsync('backup.validate', data)) as ValidationResult;
 
-      // Validate the backup
-      const validation = (await Meteor.callAsync('backup.validate', data)) as ValidationResult;
+        if (!validation.valid) {
+          message.error(validation.error);
+          return false;
+        }
 
-      if (!validation.valid) {
-        message.error(validation.error);
-        return false;
+        setBackupData(data);
+        setValidationResult(validation);
+        setRestoreModalOpen(true);
+      } catch (error) {
+        if (error instanceof SyntaxError) {
+          message.error(t('backup.invalidBackupJson'));
+        } else {
+          const err = error as Meteor.Error;
+          message.error(err.reason || err.message || t('backup.fileReadFailed'));
+        }
       }
-
-      setBackupData(data);
-      setValidationResult(validation);
-      setRestoreModalOpen(true);
-    } catch (error) {
-      if (error instanceof SyntaxError) {
-        message.error(t('backup.invalidBackupJson'));
-      } else {
-        const err = error as Meteor.Error;
-        message.error(err.reason || err.message || t('backup.fileReadFailed'));
-      }
-    }
-    return false; // Prevent default upload behavior
-  }, [t]);
+      return false; // Prevent default upload behavior
+    },
+    [t]
+  );
 
   const handleRestore = useCallback(async () => {
     if (!backupData) return;
@@ -260,11 +260,7 @@ export default function Backup() {
         onCancel={handleCancelRestore}
       />
 
-      <SafetyBackupModal
-        open={!!safetyBackupData}
-        onDownload={handleDownloadSafetyBackup}
-        onClose={handleCloseSafetyBackupModal}
-      />
+      <SafetyBackupModal open={!!safetyBackupData} onDownload={handleDownloadSafetyBackup} onClose={handleCloseSafetyBackupModal} />
     </div>
   );
 }
@@ -313,7 +309,7 @@ function RestoreSection({ onFileUpload }: RestoreSectionProps) {
       </Col>
       <Col span={24}>
         <Alert
-          message={t('backup.restoreWarning')}
+          title={t('backup.restoreWarning')}
           description={t('backup.restoreWarningDescription')}
           type="warning"
           showIcon
@@ -321,13 +317,13 @@ function RestoreSection({ onFileUpload }: RestoreSectionProps) {
         />
       </Col>
       <Col span={24}>
-        <Dragger beforeUpload={onFileUpload} accept=".zip,.json" multiple={false} showUploadList={false}>
+        <Upload.Dragger beforeUpload={onFileUpload} accept=".zip,.json" multiple={false} showUploadList={false}>
           <p className="ant-upload-drag-icon">
             <InboxOutlined />
           </p>
           <p className="ant-upload-text">{t('backup.dragDropText')}</p>
           <p className="ant-upload-hint">{t('backup.dragDropHint')}</p>
-        </Dragger>
+        </Upload.Dragger>
       </Col>
     </Row>
   );
@@ -343,7 +339,15 @@ interface RestoreConfirmModalProps {
   onCancel: () => void;
 }
 
-function RestoreConfirmModal({ open, validationResult, restoring, createSafetyBackup, onCreateSafetyBackupChange, onConfirm, onCancel }: RestoreConfirmModalProps) {
+function RestoreConfirmModal({
+  open,
+  validationResult,
+  restoring,
+  createSafetyBackup,
+  onCreateSafetyBackupChange,
+  onConfirm,
+  onCancel,
+}: RestoreConfirmModalProps) {
   const { t } = useTranslation();
   return (
     <Modal
@@ -364,7 +368,7 @@ function RestoreConfirmModal({ open, validationResult, restoring, createSafetyBa
     >
       <Row gutter={[16, 16]}>
         <Col span={24}>
-          <Alert message={t('backup.restoreReplaceWarning')} type="warning" showIcon />
+          <Alert title={t('backup.restoreReplaceWarning')} type="warning" showIcon />
         </Col>
         <Col span={24}>
           <Checkbox checked={createSafetyBackup} onChange={e => onCreateSafetyBackupChange(e.target.checked)}>
@@ -382,7 +386,9 @@ function RestoreConfirmModal({ open, validationResult, restoring, createSafetyBa
             <Typography.Title level={5}>{t('backup.backupDetails')}</Typography.Title>
             <Descriptions bordered size="small" column={1}>
               <Descriptions.Item label={t('backup.version')}>{validationResult.version}</Descriptions.Item>
-              <Descriptions.Item label={t('backup.created')}>{validationResult.timestamp ? dayjs(validationResult.timestamp).format('YYYY-MM-DD HH:mm:ss') : 'Unknown'}</Descriptions.Item>
+              <Descriptions.Item label={t('backup.created')}>
+                {validationResult.timestamp ? dayjs(validationResult.timestamp).format('YYYY-MM-DD HH:mm:ss') : 'Unknown'}
+              </Descriptions.Item>
               <Descriptions.Item label={t('backup.totalDocuments')}>{validationResult.meta.totalDocuments || 0}</Descriptions.Item>
             </Descriptions>
           </Col>
@@ -443,7 +449,7 @@ function SafetyBackupModal({ open, onDownload, onClose }: SafetyBackupModalProps
     >
       <Row gutter={[16, 16]}>
         <Col span={24}>
-          <Alert message={t('backup.restoreSuccessMessage')} description={t('backup.restoreSuccessDescription')} type="success" showIcon />
+          <Alert title={t('backup.restoreSuccessMessage')} description={t('backup.restoreSuccessDescription')} type="success" showIcon />
         </Col>
         <Col span={24}>
           <Typography.Text type="secondary">{t('backup.safetyBackupNote')}</Typography.Text>

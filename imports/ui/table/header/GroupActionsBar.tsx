@@ -41,7 +41,5 @@ export default function GroupActionsBar({
     </Space>
   );
 
-  return (
-    <Alert type="info" message={t('common.selectedCount', { count: selectedCount })} action={actions} style={{ marginBottom: 16 }} />
-  );
+  return <Alert type="info" title={t('common.selectedCount', { count: selectedCount })} action={actions} style={{ marginBottom: 16 }} />;
 }

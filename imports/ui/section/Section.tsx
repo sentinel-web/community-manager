@@ -291,7 +291,7 @@ export default function Section<T extends { _id?: string }, V extends object = o
           {customView ? (
             <>
               {customViewTruncated && (
-                <Alert type="warning" showIcon style={{ marginBottom: 16 }} message={t('messages.resultsTruncated', { limit })} />
+                <Alert type="warning" showIcon style={{ marginBottom: 16 }} title={t('messages.resultsTruncated', { limit })} />
               )}
               {React.createElement(customView, { ...(customViewProps as V), handleEdit, handleDelete, datasource, permissions })}
             </>

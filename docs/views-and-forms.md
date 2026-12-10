@@ -112,7 +112,7 @@ Components that render inside a view but never mount standalone.
 - `events/EventDetailPopover.tsx` — hover/click event detail with edit hook
 
 **Tasks**
-- `tasks/KanbanBoard.tsx` — `react-beautiful-dnd` board rendered by the Tasks section
+- `tasks/KanbanBoard.tsx` — `@dnd-kit/core` board rendered by the Tasks section
 
 **Squads / orbat**
 - `squads/SquadMembers.tsx` — members within a squad (row expand)

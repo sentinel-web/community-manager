@@ -96,13 +96,15 @@ export default function Palette() {
       if (entry.kind !== 'entity') return [];
       const collection = entry.key.split(':')[1];
       if (!collection) return [];
-      return [{
-        kind: 'entity',
-        key: `recent:${id}`,
-        label: entry.label,
-        group: groupLabel,
-        onSelect: () => navigate(collection),
-      } as PaletteItem];
+      return [
+        {
+          kind: 'entity',
+          key: `recent:${id}`,
+          label: entry.label,
+          group: groupLabel,
+          onSelect: () => navigate(collection),
+        } as PaletteItem,
+      ];
     });
   }, [recents, createItems, globalItems, navigateItems, t, navigate]);
 
@@ -239,9 +241,7 @@ export default function Palette() {
       footer={null}
       closable={false}
       destroyOnHidden
-      maskClosable
       keyboard
-      focusTriggerAfterClose
       width={640}
       style={{ top: 96 }}
       styles={{ body: { padding: 0 } }}

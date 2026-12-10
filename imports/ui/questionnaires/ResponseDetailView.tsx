@@ -31,7 +31,7 @@ const ResponseDetailView = () => {
   const { respondentName, respondentId, submittedAt, answers } = response;
 
   return (
-    <Space direction="vertical" style={{ width: '100%' }} size="large">
+    <Space orientation="vertical" style={{ width: '100%' }} size="large">
       <div>
         <Text type="secondary">{t('questionnaires.respondent')}</Text>
         <div>{respondentId ? respondentName || t('questionnaires.unknownRespondent') : <Tag color="blue">{t('questionnaires.anonymous')}</Tag>}</div>
@@ -42,7 +42,7 @@ const ResponseDetailView = () => {
       </div>
       <div>
         <Title level={5}>{t('questionnaires.answers')}</Title>
-        <Space direction="vertical" style={{ width: '100%' }} size="middle">
+        <Space orientation="vertical" style={{ width: '100%' }} size="middle">
           {(questionnaire.questions || []).map((question, index) => {
             const answer = answers?.find(a => a.questionIndex === index);
             // Same stable-key rationale as QuestionnaireResponseForm: Question
@@ -63,7 +63,11 @@ const AnswerDisplay = ({ question, answer, t }: AnswerDisplayProps) => {
 
   const renderValue = () => {
     if (isEmpty) {
-      return <Text type="secondary" italic>{t('questionnaires.noAnswer')}</Text>;
+      return (
+        <Text type="secondary" italic>
+          {t('questionnaires.noAnswer')}
+        </Text>
+      );
     }
 
     switch (question.type) {

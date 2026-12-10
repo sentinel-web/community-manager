@@ -14,8 +14,7 @@ export default function DiscordRoleSelect() {
     <Form.Item name="discordRoleId" label={t('members.discordRole')} normalize={clearToNull}>
       <Select
         allowClear
-        showSearch
-        optionFilterProp="label"
+        showSearch={{ optionFilterProp: 'label' }}
         options={guild?.roles}
         disabled={!guild}
         placeholder={t('forms.placeholders.selectDiscordRole')}

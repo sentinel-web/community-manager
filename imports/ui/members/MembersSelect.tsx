@@ -67,8 +67,7 @@ function GroupedMembersSelect({ multiple, name, label, rules, defaultValue, t }:
       mode={multiple ? 'multiple' : undefined}
       placeholder={t('common.selectMembers')}
       options={options}
-      optionFilterProp="label"
-      showSearch
+      showSearch={{ optionFilterProp: 'label' }}
       allowClear
       style={{ width: '100%' }}
       defaultValue={defaultValue}

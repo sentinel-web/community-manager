@@ -100,10 +100,10 @@ Requires external Traefik network for reverse proxy. See `docker-compose.yml` fo
 
 - **Language:** TypeScript (strict)
 - **Backend:** Meteor.js 3.4+, MongoDB, Mocha
-- **Frontend:** React 18, Ant Design
+- **Frontend:** React 19, Ant Design
 - **E2E tests:** Playwright (chromium)
 - **Calendar:** react-big-calendar with rrule
-- **Kanban:** react-beautiful-dnd
+- **Kanban:** @dnd-kit/core
 - **ORBAT:** react-organizational-chart
 
 ## Project Map

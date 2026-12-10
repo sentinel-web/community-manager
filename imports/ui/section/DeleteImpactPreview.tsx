@@ -77,7 +77,7 @@ export default function DeleteImpactPreview({ preview }: DeleteImpactPreviewProp
     <Alert
       type="error"
       showIcon
-      message={t('integrity.blockedTitle')}
+      title={t('integrity.blockedTitle')}
       description={
         <>
           <Typography.Paragraph style={{ marginBottom: 8 }}>{t('integrity.blockedDescription')}</Typography.Paragraph>

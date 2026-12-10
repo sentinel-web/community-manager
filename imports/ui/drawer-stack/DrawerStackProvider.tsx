@@ -21,10 +21,7 @@ export default function DrawerStackProvider({ children }: DrawerStackProviderPro
 
   const frames = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
 
-  const push = useCallback(
-    <R = unknown, M = unknown>(options: PushFrameOptions<M>) => store.push<R, M>(options),
-    [store]
-  );
+  const push = useCallback(<R = unknown, M = unknown>(options: PushFrameOptions<M>) => store.push<R, M>(options), [store]);
 
   const api = useMemo<DrawerStackApi>(() => ({ push }), [push]);
 
@@ -94,12 +91,12 @@ function FrameDrawer({ frame, isTop, store, children }: FrameDrawerProps) {
 
   return (
     <Drawer
-      width={getDrawerWidth(width)}
+      size={getDrawerWidth(width)}
       open={true}
       onClose={handleClose}
       title={frame.title}
       extra={frame.extra}
-      maskClosable={isTop}
+      mask={{ closable: isTop }}
       destroyOnHidden
       // Always render a footer slot; it collapses to nothing (see main.css) for
       // frames whose component never portals anything into it (e.g. viewers).

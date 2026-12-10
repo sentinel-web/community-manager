@@ -29,7 +29,7 @@ export default function LanguageSelector() {
       onChange={handleChange}
       options={options}
       style={{ minWidth: 140 }}
-      suffixIcon={<GlobalOutlined />}
+      suffix={<GlobalOutlined />}
       title={t('settings.selectLanguage')}
     />
   );

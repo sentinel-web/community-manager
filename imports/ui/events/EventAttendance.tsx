@@ -85,8 +85,7 @@ function AttendanceSelect({ value, eventId, memberId, setEditting }: AttendanceS
           onChange={handleChange}
           options={options}
           style={{ minWidth: 100, width: '100%' }}
-          optionFilterProp="label"
-          showSearch
+          showSearch={{ optionFilterProp: 'label' }}
         />
       </Col>
       <Col>

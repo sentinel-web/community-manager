@@ -313,8 +313,7 @@ export default function MemberProfile({ memberId }: MemberProfileProps) {
             options={specOptions}
             value={selectedSpec}
             onChange={setSelectedSpec}
-            optionFilterProp="label"
-            showSearch
+            showSearch={{ optionFilterProp: 'label' }}
           />
         </Modal>
       </Row>

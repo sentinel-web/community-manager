@@ -78,7 +78,7 @@ export default function DiscordSettings() {
         showIcon
         style={{ marginBottom: 16 }}
         type={status.error ? (connected ? 'warning' : 'error') : STATUS_ALERT[status.state]}
-        message={
+        title={
           status.state === 'connected'
             ? t('settings.discord.statusConnected', { bot: status.botTag ?? '', guild: status.guildName ?? '' })
             : t(STATUS_LABEL[status.state])
@@ -101,12 +101,12 @@ export default function DiscordSettings() {
         </Col>
         <Col xs={24} lg={12}>
           <Form.Item name="discord-events-channel-id" label={t('settings.discord.eventsChannel')}>
-            <Select allowClear showSearch optionFilterProp="label" options={guild?.channels} disabled={!guild} />
+            <Select allowClear showSearch={{ optionFilterProp: 'label' }} options={guild?.channels} disabled={!guild} />
           </Form.Item>
         </Col>
         <Col xs={24} lg={12}>
           <Form.Item name="discord-recruitment-channel-id" label={t('settings.discord.recruitmentChannel')}>
-            <Select allowClear showSearch optionFilterProp="label" options={guild?.channels} disabled={!guild} />
+            <Select allowClear showSearch={{ optionFilterProp: 'label' }} options={guild?.channels} disabled={!guild} />
           </Form.Item>
         </Col>
         <Col xs={24} lg={12}>

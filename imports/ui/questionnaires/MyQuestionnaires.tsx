@@ -183,8 +183,18 @@ const QuestionnaireCard = ({ questionnaire, onFillOut, onRevoke, t, language }: 
 
   const renderTags = () => {
     const tags: React.ReactNode[] = [];
-    if (allowAnonymous) tags.push(<Tag key="anon" color="blue">{t('questionnaires.anonymous')}</Tag>);
-    if (interval && interval !== 'once') tags.push(<Tag key="interval" color="cyan">{intervalLabel}</Tag>);
+    if (allowAnonymous)
+      tags.push(
+        <Tag key="anon" color="blue">
+          {t('questionnaires.anonymous')}
+        </Tag>
+      );
+    if (interval && interval !== 'once')
+      tags.push(
+        <Tag key="interval" color="cyan">
+          {intervalLabel}
+        </Tag>
+      );
     return tags.length > 0 ? <Space size={4}>{tags}</Space> : null;
   };
 
@@ -192,7 +202,7 @@ const QuestionnaireCard = ({ questionnaire, onFillOut, onRevoke, t, language }: 
 
   return (
     <Card title={name} extra={renderTags()} actions={actions}>
-      <Space direction="vertical" style={{ width: '100%' }}>
+      <Space orientation="vertical" style={{ width: '100%' }}>
         {description && (
           <Paragraph type="secondary" ellipsis={{ rows: 2 }}>
             {description}

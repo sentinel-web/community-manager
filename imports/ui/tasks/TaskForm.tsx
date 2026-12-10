@@ -87,13 +87,7 @@ export default function TaskForm() {
         FormComponent={TaskStatusForm}
       />
       <Form.Item label={t('tasks.participants')} name="participants" rules={[{ required: false, type: 'array' }]}>
-        <Select
-          mode="multiple"
-          placeholder={t('forms.placeholders.selectParticipants')}
-          allowClear
-          options={participantOptions}
-          optionFilterProp="label"
-        />
+        <Select mode="multiple" placeholder={t('forms.placeholders.selectParticipants')} allowClear options={participantOptions} />
       </Form.Item>
       <MembersSelect multiple name="completedBy" label={t('tasks.completedBy')} rules={[{ type: 'array' }]} defaultValue={model?.completedBy} />
       <Form.Item label={t('tasks.priority')} name="priority" rules={[{ required: false, type: 'string' }]}>

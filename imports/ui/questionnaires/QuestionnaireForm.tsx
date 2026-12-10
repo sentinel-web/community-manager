@@ -144,7 +144,7 @@ const QuestionItem = ({ name, restField, remove, t, questionTypes }: QuestionIte
 
   return (
     <Card size="small" style={{ marginBottom: 12 }}>
-      <Space direction="vertical" style={{ width: '100%' }}>
+      <Space orientation="vertical" style={{ width: '100%' }}>
         <Row gutter={8} align="top" wrap={false}>
           <Col flex="auto" style={{ minWidth: 0 }}>
             <Form.Item

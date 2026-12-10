@@ -14,7 +14,7 @@ server methods these call see [`server-apis.md`](./server-apis.md).
 | Feature | Entry | Hand-rolled view(s) | Library |
 |---------|-------|---------------------|---------|
 | Events | `events/Events.tsx` | `EventCalendar`, `EventAttendance`, `EventDetailPopover`, `EventForm` | `react-big-calendar` + `dayjs` + `rrule` |
-| Tasks | `tasks/Tasks.tsx` | `KanbanBoard`, `TaskForm`, `TaskFilter` | `react-beautiful-dnd` |
+| Tasks | `tasks/Tasks.tsx` | `KanbanBoard`, `TaskForm`, `TaskFilter` | `@dnd-kit/core` |
 | ORBAT | `orbat/Orbat.tsx` | `Orbat` (single file, nested label components) | `react-organizational-chart` |
 | Palette | `palette/Palette.tsx` | `Palette`, `PaletteContext`, `palette.*` helpers | `fuse.js` |
 | Registration | `registration/Registration.tsx` | `RegistrationForm`, `RegistrationExtra` | (antd only) |
@@ -108,7 +108,7 @@ the current `userId` into the Mongo selector. `Events` owns one `dateRange` stat
   snapshot** (no link kept; confirms overwrite via `shouldConfirmTemplateOverwrite`).
   `description` is the rich-text field, edited through `RichTextEditor`.
 
-### Tasks (`react-beautiful-dnd`)
+### Tasks (`@dnd-kit/core`)
 
 `Tasks.tsx` reads the persisted filter from `Meteor.user().profile.taskFilter`
 (a server-side preference, edited via the `TaskFilter` drawer which calls
@@ -119,12 +119,14 @@ view; `status` and `participants` arrays feed the Mongo selector.
   shows **every** `TaskStatus` as a column (so an empty filter is not an empty
   board, `KanbanBoard.tsx:34-38`). Columns are responsive: `colSpan` is the max of
   a breakpoint minimum and `24 / columnCount`.
-- **DnD**: `<DragDropContext onDragEnd>` wraps `<Droppable droppableId={statusId}>`
-  columns of `<Draggable draggableId={task._id}>` cards. On drop, `onDragEnd`
-  reads `destination.droppableId` (the target status) and fires
-  `tasks.update(draggableId, { status })` directly — **this is the one place a
+- **DnD**: `<DndContext onDragEnd>` wraps one `useDroppable({ id: statusId })`
+  column per status, holding `useDraggable({ id: task._id })` cards. On drop,
+  `onDragEnd` reads `over.id` (the target status) and fires
+  `tasks.update(task._id, { status })` directly — **this is the one place a
   drag persists immediately** (contrast the calendar, which opens a form). A drop
-  back into the same slot is a no-op.
+  into the card's own column is a no-op. The pointer sensor needs 5px of movement
+  before a drag starts, so the card's Edit/Delete buttons stay clickable; the
+  keyboard sensor keeps the board operable without a mouse.
 - Cards show description (truncated), participant + completed-by avatars
   (`Participants` from `task.columns`), created date, and a comment-count badge.
   The board resolves every card's member names in **one** `members.namesByIds`

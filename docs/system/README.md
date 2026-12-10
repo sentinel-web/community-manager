@@ -1,6 +1,6 @@
 # System Documentation
 
-**community-manager** is a Meteor 3.5 + React 18 + Ant Design + MongoDB full-stack
+**community-manager** is a Meteor 3.5 + React 19 + Ant Design + MongoDB full-stack
 application for managing ArmA III communities — members, events, attendance, tasks,
 squads, questionnaires, and the ORBAT org chart, all behind role-based access control.
 
@@ -17,14 +17,14 @@ drill into a subsystem doc for the depth.
 | Layer | Technology |
 |-------|------------|
 | Language | TypeScript (`strict: true`) |
-| UI | React 18, Ant Design |
+| UI | React 19, Ant Design |
 | Transport / reactivity | Meteor methods + DDP pub/sub |
 | Server runtime | Meteor.js 3.5+ on Node 24 |
 | Database | MongoDB 7 |
 | i18n | Typed in-code translation set (en/de/fr) |
 | Rich text | Tiptap (edit) + sanitize-html (server) / DOMPurify (client) |
 | Calendar / recurrence | react-big-calendar + rrule |
-| Kanban | react-beautiful-dnd |
+| Kanban | @dnd-kit/core |
 | ORBAT chart | react-organizational-chart |
 | Command palette | fuse.js |
 | Unit/integration tests | Mocha (in-process, `node:assert`) |
@@ -35,7 +35,7 @@ drill into a subsystem doc for the depth.
 
 ```
 +-----------------------------------------------------------------+
-|  React 18 + Ant Design UI                                       |
+|  React 19 + Ant Design UI                                       |
 |  pathname routing - Section<T> CRUD pages - DrawerStack         |
 |  feature views (calendar, kanban, orbat, palette, dashboard)    |
 +-----------------------------------------------------------------+

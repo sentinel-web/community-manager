@@ -118,7 +118,7 @@ const OrbatViewSelector = ({ viewType, handleChange, t }: OrbatViewSelectorProps
     ],
     [t]
   );
-  return <Select style={{ minWidth: 125 }} value={viewType} onChange={handleChange} options={viewTypes} optionFilterProp="label" showSearch />;
+  return <Select style={{ minWidth: 125 }} value={viewType} onChange={handleChange} options={viewTypes} showSearch={{ optionFilterProp: 'label' }} />;
 };
 
 interface ORBAT_LabelProps {

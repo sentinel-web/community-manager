@@ -23,18 +23,18 @@ export class TasksPage extends BasePage {
    * Check if Kanban board is displayed
    */
   async isKanbanVisible(): Promise<boolean> {
-    // react-beautiful-dnd uses data attributes
-    return await this.page.locator('[data-rbd-droppable-id]').first().isVisible();
+    // KanbanBoard sets these data attributes on its dnd-kit droppables/draggables
+    return await this.page.locator('[data-droppable-id]').first().isVisible();
   }
 
   /**
    * Get all column status IDs
    */
   async getColumnIds(): Promise<string[]> {
-    const columns = await this.page.locator('[data-rbd-droppable-id]').all();
+    const columns = await this.page.locator('[data-droppable-id]').all();
     const ids: string[] = [];
     for (const col of columns) {
-      const id = await col.getAttribute('data-rbd-droppable-id');
+      const id = await col.getAttribute('data-droppable-id');
       if (id) ids.push(id);
     }
     return ids;
@@ -44,11 +44,11 @@ export class TasksPage extends BasePage {
    * Get task IDs in a specific column
    */
   async getTasksInColumn(statusId: string): Promise<string[]> {
-    const column = this.page.locator(`[data-rbd-droppable-id="${statusId}"]`);
-    const tasks = await column.locator('[data-rbd-draggable-id]').all();
+    const column = this.page.locator(`[data-droppable-id="${statusId}"]`);
+    const tasks = await column.locator('[data-draggable-id]').all();
     const ids: string[] = [];
     for (const task of tasks) {
-      const id = await task.getAttribute('data-rbd-draggable-id');
+      const id = await task.getAttribute('data-draggable-id');
       if (id) ids.push(id);
     }
     return ids;
@@ -159,7 +159,7 @@ export class TasksPage extends BasePage {
    * Click on a task card to edit
    */
   async clickTask(taskId: string): Promise<void> {
-    await this.page.click(`[data-rbd-draggable-id="${taskId}"] button:has-text("Edit")`);
+    await this.page.click(`[data-draggable-id="${taskId}"] button:has-text("Edit")`);
     await this.waitForDrawerOpen();
   }
 
@@ -167,7 +167,7 @@ export class TasksPage extends BasePage {
    * Click edit button on task card by name
    */
   async editTaskByName(taskName: string): Promise<void> {
-    const taskCard = this.page.locator(`[data-rbd-draggable-id]:has(.ant-card-head-title:has-text("${taskName}"))`);
+    const taskCard = this.page.locator(`[data-draggable-id]:has(.ant-card-head-title:has-text("${taskName}"))`);
     await taskCard.locator('button:has-text("Edit")').click();
     await this.waitForDrawerOpen();
   }
@@ -176,16 +176,16 @@ export class TasksPage extends BasePage {
    * Delete a task by clicking delete button on card
    */
   async deleteTask(taskId: string): Promise<void> {
-    await this.page.click(`[data-rbd-draggable-id="${taskId}"] button:has-text("Delete")`);
+    await this.page.click(`[data-draggable-id="${taskId}"] button:has-text("Delete")`);
     // Wait for task to be removed
-    await this.page.locator(`[data-rbd-draggable-id="${taskId}"]`).waitFor({ state: 'hidden' });
+    await this.page.locator(`[data-draggable-id="${taskId}"]`).waitFor({ state: 'hidden' });
   }
 
   /**
    * Delete task by name (Kanban delete has no confirmation modal)
    */
   async deleteTaskByName(taskName: string): Promise<void> {
-    const taskCard = this.page.locator(`[data-rbd-draggable-id]:has(.ant-card-head-title:has-text("${taskName}"))`);
+    const taskCard = this.page.locator(`[data-draggable-id]:has(.ant-card-head-title:has-text("${taskName}"))`);
     await taskCard.locator('button:has-text("Delete")').click();
     await taskCard.waitFor({ state: 'hidden', timeout: 10000 });
   }
@@ -194,10 +194,10 @@ export class TasksPage extends BasePage {
    * Drag a task to a different column
    */
   async dragTask(taskId: string, toStatusId: string): Promise<void> {
-    const source = this.page.locator(`[data-rbd-draggable-id="${taskId}"]`);
-    const target = this.page.locator(`[data-rbd-droppable-id="${toStatusId}"]`);
+    const source = this.page.locator(`[data-draggable-id="${taskId}"]`);
+    const target = this.page.locator(`[data-droppable-id="${toStatusId}"]`);
 
-    await source.dragTo(target);
+    await source.dragTo(target, { steps: 10 }); // dnd-kit needs intermediate pointer moves to activate and detect the drop target
     await this.page.waitForLoadState('networkidle');
   }
 
@@ -205,10 +205,10 @@ export class TasksPage extends BasePage {
    * Drag task by name to column with status name
    */
   async dragTaskByName(taskName: string, toColumnTitle: string): Promise<void> {
-    const taskCard = this.page.locator(`[data-rbd-draggable-id]:has(.ant-card-head-title:has-text("${taskName}"))`);
-    const targetColumn = this.page.locator(`[data-rbd-droppable-id]:has(.ant-card-head-title:has-text("${toColumnTitle}"))`);
+    const taskCard = this.page.locator(`[data-draggable-id]:has(.ant-card-head-title:has-text("${taskName}"))`);
+    const targetColumn = this.page.locator(`[data-droppable-id]:has(.ant-card-head-title:has-text("${toColumnTitle}"))`);
 
-    await taskCard.dragTo(targetColumn);
+    await taskCard.dragTo(targetColumn, { steps: 10 });
     await this.page.waitForLoadState('networkidle');
   }
 
@@ -216,7 +216,7 @@ export class TasksPage extends BasePage {
    * Get all task names on the board
    */
   async getAllTaskNames(): Promise<string[]> {
-    const titles = await this.page.locator('[data-rbd-draggable-id] .ant-card-head-title').allTextContents();
+    const titles = await this.page.locator('[data-draggable-id] .ant-card-head-title').allTextContents();
     return titles;
   }
 
@@ -224,21 +224,21 @@ export class TasksPage extends BasePage {
    * Check if a task exists on the board
    */
   async taskExists(taskName: string): Promise<boolean> {
-    return await this.page.locator(`[data-rbd-draggable-id] .ant-card-head-title:has-text("${taskName}")`).isVisible();
+    return await this.page.locator(`[data-draggable-id] .ant-card-head-title:has-text("${taskName}")`).isVisible();
   }
 
   /**
    * Auto-retrying assertion: task card is visible on the board
    */
   async expectTaskVisible(taskName: string): Promise<void> {
-    await expect(this.page.locator(`[data-rbd-draggable-id] .ant-card-head-title:has-text("${taskName}")`)).toBeVisible();
+    await expect(this.page.locator(`[data-draggable-id] .ant-card-head-title:has-text("${taskName}")`)).toBeVisible();
   }
 
   /**
    * Auto-retrying assertion: task card is gone from the board
    */
   async expectTaskHidden(taskName: string): Promise<void> {
-    await expect(this.page.locator(`[data-rbd-draggable-id] .ant-card-head-title:has-text("${taskName}")`)).toHaveCount(0);
+    await expect(this.page.locator(`[data-draggable-id] .ant-card-head-title:has-text("${taskName}")`)).toHaveCount(0);
   }
 
   /**

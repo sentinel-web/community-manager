@@ -109,7 +109,7 @@ function LogDiffView({ payload }: LogDiffViewProps) {
 
   return (
     <>
-      {!hasBefore && <Alert type="info" showIcon banner message={t('logs.diff.noBefore')} style={{ marginBottom: 8 }} />}
+      {!hasBefore && <Alert type="info" showIcon banner title={t('logs.diff.noBefore')} style={{ marginBottom: 8 }} />}
       <Table<DiffRow> columns={columns} dataSource={rows} pagination={false} size="small" rowKey="key" />
     </>
   );

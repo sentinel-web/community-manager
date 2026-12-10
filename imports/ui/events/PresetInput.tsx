@@ -40,7 +40,7 @@ export default function PresetInput({ value = '', onChange }: PresetInputProps) 
   );
 
   return (
-    <Space direction="vertical" style={{ width: '100%' }}>
+    <Space orientation="vertical" style={{ width: '100%' }}>
       <Radio.Group
         value={mode}
         onChange={event => handleMode(event.target.value)}
@@ -50,7 +50,11 @@ export default function PresetInput({ value = '', onChange }: PresetInputProps) 
         ]}
       />
       {mode === 'link' ? (
-        <Input value={filename ? '' : value} onChange={event => onChange?.(event.target.value)} placeholder={t('forms.placeholders.enterPresetLink')} />
+        <Input
+          value={filename ? '' : value}
+          onChange={event => onChange?.(event.target.value)}
+          placeholder={t('forms.placeholders.enterPresetLink')}
+        />
       ) : (
         <Space>
           <Upload beforeUpload={handleUpload} showUploadList={false} accept=".html,.txt,.json">

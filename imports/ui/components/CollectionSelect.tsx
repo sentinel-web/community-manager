@@ -68,15 +68,10 @@ const CollectionSelect = ({
   const [searchValue, setSearchValue] = useState('');
   const [value, setValue] = useState<CollectionSelectValue>(Array.isArray(defaultValue) ? defaultValue : defaultValue || []);
   const stableQuery = useMemo(() => query, [JSON.stringify(query)]);
-  const valueFilter = useMemo<Mongo.Selector<CollectionDoc>>(
-    () => ({ _id: Array.isArray(value) ? { $in: value } : value }),
-    [value]
-  );
+  const valueFilter = useMemo<Mongo.Selector<CollectionDoc>>(() => ({ _id: Array.isArray(value) ? { $in: value } : value }), [value]);
   const searchFilter = useMemo<Mongo.Selector<CollectionDoc>>(
     () =>
-      searchValue
-        ? { $or: [{ name: { $regex: searchValue, $options: 'i' } }, { 'profile.name': { $regex: searchValue, $options: 'i' } }] }
-        : {},
+      searchValue ? { $or: [{ name: { $regex: searchValue, $options: 'i' } }, { 'profile.name': { $regex: searchValue, $options: 'i' } }] } : {},
     [searchValue]
   );
 
@@ -252,33 +247,31 @@ const CollectionSelect = ({
         {isFormItem && (
           <Form.Item name={name} label={label} rules={rules}>
             <Select
-              searchValue={searchValue}
-              onSearch={setSearchValue}
               onChange={handleChange}
               options={options}
               placeholder={placeholder}
               mode={mode}
-              optionFilterProp="label"
               popupRender={renderPopup}
               optionRender={renderOption}
-              showSearch
+              showSearch={{ searchValue, onSearch: setSearchValue, optionFilterProp: 'label' }}
             />
           </Form.Item>
         )}
         {!isFormItem && (
           <Select
-            searchValue={searchValue}
-            onSearch={setSearchValue}
             onChange={handleChange}
             options={options}
             placeholder={placeholder}
             mode={mode}
-            optionFilterProp="label"
-            filterSort={(optionA, optionB) => (optionA.label ?? '').toString().localeCompare((optionB.label ?? '').toString())}
             popupRender={renderPopup}
             optionRender={renderOption}
             style={{ width: '100%', minWidth: 200 }}
-            showSearch
+            showSearch={{
+              searchValue,
+              onSearch: setSearchValue,
+              optionFilterProp: 'label',
+              filterSort: (optionA, optionB) => (optionA.label ?? '').toString().localeCompare((optionB.label ?? '').toString()),
+            }}
           />
         )}
       </Col>

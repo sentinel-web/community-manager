@@ -23,7 +23,7 @@ Test user auto-created in development mode only: `admin` / `admin` (requires `NO
 
 ## Architecture
 
-This is a **Meteor.js 3.5+** full-stack application for managing ArmA III communities, using **React 18** with **Ant Design** and **MongoDB**.
+This is a **Meteor.js 3.5+** full-stack application for managing ArmA III communities, using **React 19** with **Ant Design** and **MongoDB**.
 
 ### Directory Structure
 
@@ -137,7 +137,7 @@ Docker + Traefik (production), Node 24, MongoDB 7. Full env vars and compose not
 
 ## Key Dependencies
 
-`react-beautiful-dnd` (Kanban DnD), `react-big-calendar` + `rrule` (recurring-event calendar), `react-organizational-chart` (ORBAT tree), `fuse.js` (command-palette fuzzy ranking), `jszip` (backup files).
+`@dnd-kit/core` (Kanban DnD), `react-big-calendar` + `rrule` (recurring-event calendar), `react-organizational-chart` (ORBAT tree), `fuse.js` (command-palette fuzzy ranking), `jszip` (backup files).
 
 ## Coding Guidelines
 

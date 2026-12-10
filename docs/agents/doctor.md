@@ -13,7 +13,7 @@ The default script passes `--no-dead-code` because knip needs project-specific c
 
 ## Known noise — read before chasing findings
 
-- **`no-react19-deprecated-apis` (33 hits at last scan)** — false positive on a React 18 codebase. The rule's `help` text claims "Only enabled on projects detected as React 19+" but it fires on `^18.3.1` anyway. Ignore until upstream fixes the detection, or until we upgrade to React 19.
+- **`no-react19-deprecated-apis`** — the codebase is on React 19 now, so hits are real deprecations (e.g. `forwardRef`, `<Context.Provider>`). They still work in React 19; migrate them opportunistically, not as a blocker.
 - **`rules-of-hooks` error in `e2e/fixtures/auth.fixture.ts:59`** — false positive on Playwright's `use` parameter (named like React's `use` hook). Suppress with `// oxlint-disable-next-line rules-of-hooks` if it stays distracting.
 - **`knip:files` "Unused file" on `client/main.tsx`, `server/main.ts`, `server/crud.lib.ts`, etc. (~10,400 hits)** — knip looks at `package.json`'s `main`/`bin` for entry points; Meteor's convention of auto-loading `client/main.tsx` + `server/main.ts` is invisible to it. Run `npm run doctor:full` only after adding a `knip.json` that whitelists those paths.
 

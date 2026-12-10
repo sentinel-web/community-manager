@@ -208,8 +208,7 @@ const SquadQuickAdd = ({ form, t }: SquadQuickAddProps) => {
           onChange={setSelectedSquad}
           options={squadOptions}
           allowClear
-          showSearch
-          optionFilterProp="label"
+          showSearch={{ optionFilterProp: 'label' }}
         />
       </Col>
       <Col>
@@ -278,8 +277,7 @@ const BriefingTemplatePicker = ({ form, t }: BriefingTemplatePickerProps) => {
           onChange={setSelected}
           options={options}
           allowClear
-          showSearch
-          optionFilterProp="label"
+          showSearch={{ optionFilterProp: 'label' }}
         />
       </Col>
       <Col>

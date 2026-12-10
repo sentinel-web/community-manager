@@ -1,6 +1,5 @@
 import { DeleteOutlined, PlusOutlined } from '@ant-design/icons';
-import { Button, Col, ColorPicker, Input, List, Popconfirm, Row, Typography } from 'antd';
-import Dragger from 'antd/es/upload/Dragger';
+import { Button, Col, ColorPicker, Input, List, Popconfirm, Row, Typography, Upload } from 'antd';
 import { Meteor } from 'meteor/meteor';
 import React, { useCallback, useContext, useState } from 'react';
 import { type LanguageContextValue, useTranslation } from '../../i18n/LanguageContext';
@@ -142,7 +141,11 @@ interface CommunityNameBlackListSettingsProps {
   t: TFn;
 }
 
-function CommunityNameBlackListSettings({ communityNameBlackList = emptyStringList, handleChange = noopHandleChange, t }: CommunityNameBlackListSettingsProps) {
+function CommunityNameBlackListSettings({
+  communityNameBlackList = emptyStringList,
+  handleChange = noopHandleChange,
+  t,
+}: CommunityNameBlackListSettingsProps) {
   const [value, setValue] = useState('');
 
   const handleClick = useCallback(() => {
@@ -158,7 +161,7 @@ function CommunityNameBlackListSettings({ communityNameBlackList = emptyStringLi
       const newList = communityNameBlackList.filter(name => name !== item);
       handleChange({ target: { value: newList } }, 'community-name-black-list');
     },
-    [communityNameBlackList, handleChange],
+    [communityNameBlackList, handleChange]
   );
 
   return (
@@ -205,7 +208,11 @@ interface CommunityIdBlackListSettingsProps {
   t: TFn;
 }
 
-function CommunityIdBlackListSettings({ communityIdBlackList = emptyStringList, handleChange = noopHandleChange, t }: CommunityIdBlackListSettingsProps) {
+function CommunityIdBlackListSettings({
+  communityIdBlackList = emptyStringList,
+  handleChange = noopHandleChange,
+  t,
+}: CommunityIdBlackListSettingsProps) {
   const [value, setValue] = useState('');
 
   const handleClick = useCallback(() => {
@@ -221,7 +228,7 @@ function CommunityIdBlackListSettings({ communityIdBlackList = emptyStringList, 
       const newList = communityIdBlackList.filter(name => name !== item);
       handleChange({ target: { value: newList } }, 'community-id-black-list');
     },
-    [communityIdBlackList, handleChange],
+    [communityIdBlackList, handleChange]
   );
 
   return (
@@ -290,7 +297,7 @@ function CommunityLogoSettings({ communityLogo, handleChange = () => {}, t }: Co
     <Row gutter={[16, 16]}>
       <SettingTitle title={t('settings.communityLogo')} />
       <Col span={24}>
-        <Dragger
+        <Upload.Dragger
           beforeUpload={file => handleChange(file, 'community-logo')}
           action=""
           accept=".jpg, .jpeg, .png"
@@ -298,7 +305,7 @@ function CommunityLogoSettings({ communityLogo, handleChange = () => {}, t }: Co
           showUploadList={false}
         >
           <Logo src={communityLogo} />
-        </Dragger>
+        </Upload.Dragger>
       </Col>
     </Row>
   );
@@ -379,12 +386,7 @@ function TourSettings({ t }: TourSettingsProps) {
     <Row gutter={[16, 16]}>
       <SettingTitle title={t('tour.startTour')} />
       <Col span={24}>
-        <Popconfirm
-          title={t('tour.startTourConfirm')}
-          onConfirm={handleStartTour}
-          okText={t('common.yes')}
-          cancelText={t('common.cancel')}
-        >
+        <Popconfirm title={t('tour.startTourConfirm')} onConfirm={handleStartTour} okText={t('common.yes')} cancelText={t('common.cancel')}>
           <Button type="primary">{t('tour.startTour')}</Button>
         </Popconfirm>
       </Col>
