@@ -1,4 +1,4 @@
-import { Card, Col, List, Row } from 'antd';
+import { Card, Col, Listy, Row } from 'antd';
 import { useFind, useSubscribe } from 'meteor/react-meteor-data';
 import React, { useCallback, useMemo } from 'react';
 import SquadsCollection from '../../api/collections/squads.collection';
@@ -52,18 +52,19 @@ export default function MembersSquadView({ datasource, handleEdit }: MembersSqua
         return (
           <Col key={squadId} xs={24} sm={24} md={12} lg={8}>
             <Card size="small" title={color ? <ColoredTag color={color}>{title}</ColoredTag> : title}>
-              <List
-                size="small"
-                dataSource={members}
-                renderItem={member => (
-                  <List.Item>
+              <Listy<Member>
+                items={members}
+                rowKey={member => member._id}
+                styles={{ item: { padding: '8px 0' } }}
+                itemRender={member => (
+                  <>
                     <a href="#" onClick={e => handleClick(e, member)} style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                       <RankTag rankId={member.profile!.rankId} />
                       <span>
                         {member.profile!.id || '----'} {member.profile!.name || member.username}
                       </span>
                     </a>
-                  </List.Item>
+                  </>
                 )}
               />
             </Card>

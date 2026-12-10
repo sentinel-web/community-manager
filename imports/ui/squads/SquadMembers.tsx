@@ -1,4 +1,4 @@
-import { Empty, List, Spin } from 'antd';
+import { Empty, Listy, Spin } from 'antd';
 import React, { useEffect, useState } from 'react';
 import type { SquadMemberRow } from '../../api/types/orbat';
 import { useTranslation } from '../../i18n/LanguageContext';
@@ -27,11 +27,13 @@ export default function SquadMembers({ squadId }: SquadMembersProps) {
 
   // Rows arrive sorted by position order, rank seniority, then name.
   return (
-    <List
-      size="small"
-      dataSource={members}
-      renderItem={member => (
-        <List.Item key={member.memberId}>
+    <Listy
+      items={members}
+      rowKey="memberId"
+      rowHoverable={false}
+      styles={{ item: { padding: '8px 0' } }}
+      itemRender={member => (
+        <>
           <span>
             {member.memberNumber} &quot;{member.memberName}&quot;
           </span>
@@ -43,7 +45,7 @@ export default function SquadMembers({ squadId }: SquadMembersProps) {
               {member.positionName}
             </ColoredTag>
           )}
-        </List.Item>
+        </>
       )}
     />
   );

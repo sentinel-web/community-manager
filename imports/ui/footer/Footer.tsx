@@ -1,5 +1,5 @@
 import { DownOutlined } from '@ant-design/icons';
-import { Avatar, Button, Col, Dropdown, Grid, List, Row, Typography } from 'antd';
+import { Avatar, Button, Col, Dropdown, Grid, Row, Typography } from 'antd';
 import type { DropdownProps } from 'antd';
 import { Meteor } from 'meteor/meteor';
 import { useTracker } from 'meteor/react-meteor-data';
@@ -36,36 +36,29 @@ export default function Footer() {
   return (
     <Row gutter={[16, 16]} align="middle">
       <Col>
-        <List
-          dataSource={[user]}
-          renderItem={item => {
-            return (
-              <List.Item key={item._id}>
-                <Row gutter={[16, 16]}>
-                  {breakpoints.sm && (
-                    <Col>
-                      <Avatar size={48} src={imageSrc} />
-                    </Col>
-                  )}
-                  <Col>
-                    <Row>
-                      <Col span={24}>
-                        <Typography.Text strong ellipsis>
-                          {item.profile?.name}
-                        </Typography.Text>
-                      </Col>
-                      <Col span={24}>
-                        <Typography.Text type="secondary" ellipsis>
-                          {item.username}
-                        </Typography.Text>
-                      </Col>
-                    </Row>
-                  </Col>
-                </Row>
-              </List.Item>
-            );
-          }}
-        />
+        <div style={{ padding: '12px 0' }}>
+          <Row gutter={[16, 16]}>
+            {breakpoints.sm && (
+              <Col>
+                <Avatar size={48} src={imageSrc} />
+              </Col>
+            )}
+            <Col>
+              <Row>
+                <Col span={24}>
+                  <Typography.Text strong ellipsis>
+                    {user.profile?.name}
+                  </Typography.Text>
+                </Col>
+                <Col span={24}>
+                  <Typography.Text type="secondary" ellipsis>
+                    {user.username}
+                  </Typography.Text>
+                </Col>
+              </Row>
+            </Col>
+          </Row>
+        </div>
       </Col>
       <Col>
         <Dropdown

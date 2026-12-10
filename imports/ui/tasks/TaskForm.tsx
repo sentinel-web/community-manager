@@ -1,5 +1,5 @@
 import { CommentOutlined, SendOutlined } from '@ant-design/icons';
-import { App, Button, Divider, Form, Input, List, Select, Typography } from 'antd';
+import { App, Button, Divider, Empty, Form, Flex, Input, Listy, Select, Typography } from 'antd';
 import dayjs from 'dayjs';
 import { Meteor } from 'meteor/meteor';
 import { Mongo } from 'meteor/mongo';
@@ -123,26 +123,28 @@ export default function TaskForm() {
       {isUpdate && (
         <>
           <Divider>{t('tasks.comments')}</Divider>
-          <List
-            dataSource={comments}
-            locale={{ emptyText: '-' }}
-            renderItem={item => (
-              <List.Item>
-                <List.Item.Meta
-                  avatar={<CommentOutlined />}
-                  title={<Typography.Text strong>{memberNames[item.userId] || item.userId}</Typography.Text>}
-                  description={
-                    <>
-                      <Typography.Paragraph style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{item.text}</Typography.Paragraph>
-                      <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-                        {dayjs(item.createdAt).format('YYYY-MM-DD HH:mm')}
-                      </Typography.Text>
-                    </>
-                  }
-                />
-              </List.Item>
-            )}
-          />
+          {comments.length ? (
+            <Listy
+              items={comments}
+              rowKey={(item, index) => `${item.userId}-${String(item.createdAt)}-${index}`}
+              rowHoverable={false}
+              styles={{ item: { padding: '12px 0' } }}
+              itemRender={item => (
+                <Flex gap="middle" align="flex-start">
+                  <CommentOutlined style={{ marginTop: 4 }} />
+                  <div style={{ minWidth: 0 }}>
+                    <Typography.Text strong>{memberNames[item.userId] || item.userId}</Typography.Text>
+                    <Typography.Paragraph style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{item.text}</Typography.Paragraph>
+                    <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+                      {dayjs(item.createdAt).format('YYYY-MM-DD HH:mm')}
+                    </Typography.Text>
+                  </div>
+                </Flex>
+              )}
+            />
+          ) : (
+            <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
+          )}
           <Input.TextArea
             value={commentText}
             onChange={e => setCommentText(e.target.value)}
