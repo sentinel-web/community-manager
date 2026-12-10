@@ -1,6 +1,5 @@
 import { App, Spin, Upload } from 'antd';
 import type { FormInstance } from 'antd';
-import type { UploadFile } from 'antd/es/upload/interface';
 import { Meteor } from 'meteor/meteor';
 import React, { useEffect, useState } from 'react';
 import useMethod from '../hooks/useMethod';
@@ -28,13 +27,11 @@ export async function turnBase64ToImage(base64: string): Promise<HTMLImageElemen
 }
 
 interface ProfilePictureInputProps {
-  fileList?: UploadFile[];
-  setFileList: (files: UploadFile[]) => void;
   form: FormInstance;
   profilePictureId?: string;
 }
 
-export default function ProfilePictureInput({ fileList, setFileList, form, profilePictureId }: ProfilePictureInputProps) {
+export default function ProfilePictureInput({ form, profilePictureId }: ProfilePictureInputProps) {
   const { notification } = App.useApp();
   const [loading, setLoading] = useState(false);
   const [imageSrc, setImageSrc] = useState<string | null>(null);
@@ -71,15 +68,7 @@ export default function ProfilePictureInput({ fileList, setFileList, form, profi
   }, [profilePictureId, fetchProfilePicture]);
 
   return (
-    <Upload.Dragger
-      accept="image/*"
-      directory={false}
-      fileList={fileList}
-      beforeUpload={(_, list) => {
-        setFileList(list);
-      }}
-      customRequest={() => uploadImage(fileList![0] as unknown as Blob)}
-    >
+    <Upload.Dragger accept="image/*" directory={false} showUploadList={false} customRequest={({ file }) => uploadImage(file as Blob)}>
       <Spin spinning={loading}>
         {imageSrc ? (
           <img style={{ maxHeight: 150, borderRadius: '50%' }} src={imageSrc} alt="" />

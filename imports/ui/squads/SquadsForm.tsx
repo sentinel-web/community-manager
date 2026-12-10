@@ -1,5 +1,5 @@
 import { Col, ColorPicker, Form, Input, InputNumber, Row, Switch, Upload } from 'antd';
-import type { RcFile } from 'antd/es/upload';
+import type { UploadProps } from 'antd';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from '/imports/i18n/LanguageContext';
 import type { Squad } from '../../api/types/squad';
@@ -24,7 +24,6 @@ interface SquadsFormValues {
 
 const SquadsForm = () => {
   const { t } = useTranslation();
-  const [file, setFile] = useState<RcFile | null>(null);
   const [imageSrc, setImageSrc] = useState<string | null>(null);
 
   const { onFinish, loading, model, cancel } = useEntityForm<SquadsFormValues, Partial<Squad> & { _id?: string }>({
@@ -41,7 +40,7 @@ const SquadsForm = () => {
     setImageSrc(squad.image);
   }, [squad.image]);
 
-  const handleCustomRequest = async () => {
+  const handleCustomRequest: UploadProps['customRequest'] = async ({ file }) => {
     try {
       const base64 = await turnImageFileToBase64(file as Blob);
       const data = await turnBase64ToImage(base64);
@@ -51,20 +50,10 @@ const SquadsForm = () => {
     }
   };
 
-  const handleBeforeUpload = (_: RcFile, fileList: RcFile[]) => {
-    return setFile(fileList[0]);
-  };
-
   return (
     <Form layout="vertical" initialValues={squad} onFinish={onFinish} disabled={loading}>
       <Form.Item label={t('squads.logo')} name="image" rules={[{ required: false }]}>
-        <Upload.Dragger
-          fileList={file ? [file] : []}
-          accept="image/*"
-          beforeUpload={handleBeforeUpload}
-          customRequest={handleCustomRequest}
-          showUploadList={false}
-        >
+        <Upload.Dragger accept="image/*" customRequest={handleCustomRequest} showUploadList={false}>
           {imageSrc ? <img style={{ maxHeight: 140, aspectRatio: '1 / 1' }} src={imageSrc} alt="avatar" /> : <>{t('squads.dragOrClick')}</>}
         </Upload.Dragger>
       </Form.Item>

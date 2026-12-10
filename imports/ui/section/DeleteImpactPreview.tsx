@@ -1,4 +1,4 @@
-import { Alert, List, Typography } from 'antd';
+import { Alert, Listy, Typography } from 'antd';
 import React from 'react';
 import { useTranslation, type LanguageContextValue } from '../../i18n/LanguageContext';
 
@@ -81,10 +81,12 @@ export default function DeleteImpactPreview({ preview }: DeleteImpactPreviewProp
       description={
         <>
           <Typography.Paragraph style={{ marginBottom: 8 }}>{t('integrity.blockedDescription')}</Typography.Paragraph>
-          <List
-            size="small"
-            dataSource={preview.blockedBy}
-            renderItem={entry => {
+          <Listy
+            items={preview.blockedBy}
+            rowKey="source"
+            rowHoverable={false}
+            styles={{ item: { padding: '8px 0' } }}
+            itemRender={entry => {
               const label = resolveSourceLabel(entry.source, t);
               const visible = entry.sample.slice(0, SAMPLE_RENDER_LIMIT);
               const remaining = Math.max(entry.sample.length - visible.length, 0);
@@ -93,7 +95,7 @@ export default function DeleteImpactPreview({ preview }: DeleteImpactPreviewProp
                 remaining > 0
                   ? t('integrity.usageEntryWithMore', { count: entry.count, label, names, more: remaining })
                   : t('integrity.usageEntry', { count: entry.count, label, names });
-              return <List.Item key={entry.source}>{text}</List.Item>;
+              return text;
             }}
           />
         </>

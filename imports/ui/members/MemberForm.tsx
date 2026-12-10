@@ -1,5 +1,4 @@
 import { Alert, Button, Col, DatePicker, Divider, Form, Input, InputNumber, Row, Switch } from 'antd';
-import type { UploadFile } from 'antd/es/upload/interface';
 import type { Dayjs } from 'dayjs';
 import dayjs from 'dayjs';
 import { Meteor } from 'meteor/meteor';
@@ -76,7 +75,6 @@ export default function MemberForm() {
   const disableSubmit = useMemo(() => !nameAvailable || !idAvailable, [nameAvailable, idAvailable]);
   const [nameError, setNameError] = useState<ValidationStatus>(undefined);
   const [idError, setIdError] = useState<ValidationStatus>(undefined);
-  const [fileList, setFileList] = useState<UploadFile[]>([]);
   const {
     onFinish,
     loading,
@@ -132,7 +130,6 @@ export default function MemberForm() {
           exitDate: null,
         },
       });
-      setFileList([]);
     }
   }, [model, form.setFieldsValue]);
 
@@ -200,7 +197,7 @@ export default function MemberForm() {
       <Form.Item name={['profile', 'profilePictureId']} hidden />
       <Row justify="center" align="middle">
         <Col span={24}>
-          <ProfilePictureInput fileList={fileList} setFileList={setFileList} form={form} profilePictureId={model?.profile?.profilePictureId} />
+          <ProfilePictureInput form={form} profilePictureId={model?.profile?.profilePictureId} />
         </Col>
       </Row>
       <Divider>{t('forms.sections.memberAccount')}</Divider>

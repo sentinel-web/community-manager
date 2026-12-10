@@ -1,5 +1,5 @@
 import { DeleteOutlined, PlusOutlined } from '@ant-design/icons';
-import { Button, Col, ColorPicker, Input, List, Popconfirm, Row, Typography, Upload } from 'antd';
+import { Button, Col, ColorPicker, Empty, Flex, Input, Listy, Popconfirm, Row, Typography, Upload } from 'antd';
 import { Meteor } from 'meteor/meteor';
 import React, { useCallback, useContext, useState } from 'react';
 import { type LanguageContextValue, useTranslation } from '../../i18n/LanguageContext';
@@ -14,6 +14,7 @@ type TFn = LanguageContextValue['t'];
 type HandleChangeFn = (e: unknown, key: string) => void | Promise<void>;
 
 const emptyStringList: string[] = [];
+const BORDERED_LIST_STYLE = { border: '1px solid var(--ant-color-border)', borderRadius: 'var(--ant-border-radius-lg)' };
 const noopHandleChange: HandleChangeFn = () => {};
 
 async function getEventValue(key: string, e: unknown): Promise<string | string[] | undefined> {
@@ -188,15 +189,22 @@ function CommunityNameBlackListSettings({
         </Row>
       </Col>
       <Col span={24}>
-        <List
-          bordered
-          dataSource={communityNameBlackList}
-          renderItem={item => (
-            <List.Item actions={[<Button type="text" danger key={`delete-${item}`} icon={<DeleteOutlined />} onClick={() => handleDelete(item)} />]}>
-              <Typography.Text>{item}</Typography.Text>
-            </List.Item>
-          )}
-        />
+        {communityNameBlackList.length ? (
+          <Listy
+            items={communityNameBlackList}
+            rowKey={item => item}
+            rowHoverable={false}
+            style={BORDERED_LIST_STYLE}
+            itemRender={item => (
+              <Flex justify="space-between" align="center">
+                <Typography.Text>{item}</Typography.Text>
+                <Button type="text" danger icon={<DeleteOutlined />} onClick={() => handleDelete(item)} />
+              </Flex>
+            )}
+          />
+        ) : (
+          <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
+        )}
       </Col>
     </Row>
   );
@@ -255,15 +263,22 @@ function CommunityIdBlackListSettings({
         </Row>
       </Col>
       <Col span={24}>
-        <List
-          bordered
-          dataSource={communityIdBlackList}
-          renderItem={item => (
-            <List.Item actions={[<Button type="text" danger key={`delete-${item}`} icon={<DeleteOutlined />} onClick={() => handleDelete(item)} />]}>
-              <Typography.Text>{item}</Typography.Text>
-            </List.Item>
-          )}
-        />
+        {communityIdBlackList.length ? (
+          <Listy
+            items={communityIdBlackList}
+            rowKey={item => item}
+            rowHoverable={false}
+            style={BORDERED_LIST_STYLE}
+            itemRender={item => (
+              <Flex justify="space-between" align="center">
+                <Typography.Text>{item}</Typography.Text>
+                <Button type="text" danger icon={<DeleteOutlined />} onClick={() => handleDelete(item)} />
+              </Flex>
+            )}
+          />
+        ) : (
+          <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
+        )}
       </Col>
     </Row>
   );
