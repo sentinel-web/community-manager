@@ -135,6 +135,18 @@ jobs:
           # root; pass it explicitly so the suppression is visible here.
           trivyignores: .trivyignore
 
+      # The SARIF report is not human-readable in the log, and code-scanning
+      # alerts need extra access. When the scan blocks, list the CRITICAL/HIGH
+      # findings that caused it so the .trivyignore baseline can be re-audited.
+      - name: List blocking Trivy findings
+        if: ${{ failure() && inputs.push }}
+        run: |
+          jq -r '.runs[0] as $r
+            | ($r.tool.driver.rules | map({key: .id, value: (.properties["security-severity"] // "0" | tonumber)}) | from_entries) as $sev
+            | $r.results[] | select($sev[.ruleId] >= 7)
+            | "\(.ruleId)\t\($sev[.ruleId])\t\(.locations[0].physicalLocation.artifactLocation.uri)\t\(.message.text | split("\n")[0:2] | join(" "))"' \
+            trivy.sarif | sort -u | tee -a "$GITHUB_STEP_SUMMARY"
+
       - name: Upload Trivy SARIF
         if: ${{ always() && inputs.push }}
         uses: github/codeql-action/upload-sarif@v4
