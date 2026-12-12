@@ -63,7 +63,10 @@ RUN apt-get update \
     && npm install --omit=dev --no-audit --no-fund \
     && npm install --no-audit --no-fund underscore@1.13.8 \
     && npm cache clean --force \
-    && (npm ls --all tar node-gyp || true) \
+    # node-gyp and @mapbox/node-pre-gyp are direct deps of Meteor's bundle used
+    # only while installing (they pull in tar 6/7); boot.js never loads them.
+    && npm pkg delete dependencies.node-gyp 'dependencies.@mapbox/node-pre-gyp' \
+    && npm prune --omit=dev --ignore-scripts --no-audit --no-fund \
     # npm is only needed to install the bundle (incl. its npm-rebuild.js install
     # script); nothing runs it at runtime. Drop it so its vendored deps (tar) are
     # not shipped in the image.
