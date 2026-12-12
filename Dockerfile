@@ -63,6 +63,12 @@ RUN apt-get update \
     && npm install --omit=dev --no-audit --no-fund \
     && npm install --no-audit --no-fund underscore@1.13.8 \
     && npm cache clean --force \
+    && (npm ls --all tar node-gyp || true) \
+    # npm is only needed to install the bundle (incl. its npm-rebuild.js install
+    # script); nothing runs it at runtime. Drop it so its vendored deps (tar) are
+    # not shipped in the image.
+    && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+        /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
     && apt-get purge -y python3 make g++ \
     && apt-get autoremove -y \
     && rm -rf /var/lib/apt/lists/*
