@@ -142,8 +142,8 @@ jobs:
         if: ${{ failure() && inputs.push }}
         run: |
           jq -r '.runs[0] as $r
-            | ($r.tool.driver.rules | map({key: .id, value: (.properties["security-severity"] // "0" | tonumber)}) | from_entries) as $sev
-            | $r.results[] | select($sev[.ruleId] >= 7)
+            | ($r.tool.driver.rules | map({key: .id, value: ((.properties.tags // []) | map(select(. == "CRITICAL" or . == "HIGH")) | first)}) | from_entries) as $sev
+            | $r.results[] | select($sev[.ruleId] != null)
             | "\(.ruleId)\t\($sev[.ruleId])\t\(.locations[0].physicalLocation.artifactLocation.uri)\t\(.message.text | split("\n") | map(select(test("^(Package|Installed Version|Fixed Version):"))) | join(" "))"' \
             trivy.sarif | sort -u | tee -a "$GITHUB_STEP_SUMMARY"
 
