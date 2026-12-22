@@ -108,6 +108,7 @@ CVE-2026-126837
 
 # nodemailer@8.0.3 (meteor/email)
 GHSA-v53p-9fqp-m79j
+CVE-2026-82662
 
 # source-map-js@1.2.1 (meteor/minifier-css)
 CVE-2026-93749
