@@ -6,8 +6,8 @@ How the test suite is wired and run: an in-process **Mocha** tier executed by Me
 
 ## Key files
 
-- `package.json` — `test` / `test-app` scripts (Mocha via `meteortesting:mocha`) and `e2e` / `e2e:ui` / `e2e:headed` / `e2e:debug` (Playwright); `meteor.testModule` points at `tests/main.ts`.
-- `tests/main.ts` — the single Mocha entry point; **only** files imported here run. Imports are alphabetical and extension-less (Meteor's compiler chain resolves `.ts` / `.tsx`).
+- `package.json` — `test` / `test-app` scripts (Mocha via `meteortesting:mocha`) and `e2e` / `e2e:ui` / `e2e:headed` / `e2e:debug` (Playwright); `meteor.testModule` points at `tests/main.ts` (server) and `tests/client/main.ts` (client).
+- `tests/main.ts` — the server Mocha entry point. It also imports `tests/client/main.ts`, the client entry point, so ungated client tests run on both sides. **Only** files imported in these two run. Imports are alphabetical and extension-less (Meteor's compiler chain resolves `.ts` / `.tsx`).
 - `tests/server/fixtures.ts` — shared Mocha helpers: `createTestUser` / `createTestRole` / `createTestDoc`, `callAs` (invokes a method handler with a synthetic `this.userId`), `assertRejectsWithCode`, `findLatestAuditLog`, `cleanupFixtures`, and the `test_` `_id`-prefix convention.
 - `tests/server/*.test.ts` — server-mode tests (34 files): CRUD, permissions, mutation pipeline, referential integrity, i18n, palette, validation, sanitizer, plus the pure-policy `runMethodCall.test.ts`.
 - `tests/client/**/*.test.tsx` — browser-mode tests gated on `Meteor.isClient` (`useMethod`, `useEntityForm`, `drawerStackHooks`); pure-logic siblings (`drawerStackStore.test.ts`, `config.test.ts`) carry no gate and run server-side too.
@@ -25,7 +25,7 @@ How the test suite is wired and run: an in-process **Mocha** tier executed by Me
 
 ## How it works
 
-Two tiers run independently. `tests/main.ts` is the only file Meteor loads as the test module, so a `.test.ts` file is invisible until it is imported there.
+Two tiers run independently. Meteor loads `tests/main.ts` on the server and `tests/client/main.ts` in the browser, so a `.test.ts` file is invisible until one of them imports it.
 
 ### Tier 1 — Mocha (in-process, run by Meteor)
 
@@ -33,18 +33,18 @@ Two tiers run independently. `tests/main.ts` is the only file Meteor loads as th
 |---|---|
 | Runner | `meteortesting:mocha` driver package (declared in `.meteor/packages`) |
 | Assertions | Node `node:assert` (`strictEqual`, `deepStrictEqual`, `rejects`, `throws`) — **not** Jest / Chai |
-| Entry | `tests/main.ts` (`meteor.testModule`) — imports every test file alphabetically |
+| Entry | `tests/main.ts` (server) and `tests/client/main.ts` (client), set in `meteor.testModule` — alphabetical imports |
 | Run once | `npm test` → `meteor test --once --driver-package meteortesting:mocha` |
 | Watch | `npm run test-app` → `TEST_WATCH=1 meteor test --full-app …` (full app loaded; a browser at `localhost:3000` runs the client-gated tests) |
 
-`meteor test --once` runs **server tests only**. It ends with `RUNNING SERVER TESTS` and prints `Load the app in a browser to run client tests`. No `TEST_BROWSER_DRIVER` is set and no headless browser is wired in, so **`Meteor.isClient`-gated tests never execute in `npm test` or CI** — they run only in `npm run test-app` watch mode with a browser open.
+A plain `npm test` runs the **server tests only**. With `TEST_BROWSER_DRIVER=playwright`, the driver package also opens the client bundle in headless Chromium and fails the run on client failures. CI sets this variable. Locally, run `npx playwright install chromium` once, then `TEST_BROWSER_DRIVER=playwright npm test`.
 
 Two modes live inside this tier:
 
 | Mode | Gate | Examples | Runs in CI? |
 |------|------|----------|-------------|
 | Server | (none — default) | `crudMethods.test.ts`, `permissions.test.ts`, `mutationPipeline.test.ts`, `runMethodCall.test.ts` | Yes |
-| Browser | `if (Meteor.isClient) { … }` | `useMethod.test.tsx`, `useEntityForm.test.tsx`, `drawerStackHooks.test.tsx` | No (watch-mode only) |
+| Browser | `if (Meteor.isClient) { … }` | `useMethod.test.tsx`, `useEntityForm.test.tsx`, `drawerStackHooks.test.tsx` | Yes |
 
 **Server-mode integration pattern** (`tests/server/fixtures.ts`). Tests do **not** open a DDP connection. `callAs(userId, 'medals.insert', …)` reaches directly into `Meteor.server.method_handlers[name]` and `.apply({ userId }, args)`, so a synthetic `this.userId` exercises the real auth → permission → validate → body → audit path. Fixtures create docs with `test_`-prefixed `_id`s; `cleanupFixtures([...extraCollections])` then range-deletes (`_id >= 'test_'` and `< 'test`'`, an indexed `IXSCAN`) across `Meteor.users`, roles, and logs, plus any extra collections the caller declares, and calls `clearRoleCache()`. Tests scope cleanup to the collections they touched rather than wiping everything.
 
@@ -62,7 +62,7 @@ Fixture helpers (`tests/server/fixtures.ts`):
 
 **Browser-mode pattern** (`tests/client/**`). Real components/hooks render into a live DOM via `react-dom/client` + `act()`, with the modules under test pulled in by `require()` (not `import`) to dodge load-order issues. `useMethod.test.tsx` mounts the hook under a real antd `<App>` and captures the same `message` / `notification` instances the hook receives (antd memoizes the context value, so the sibling capturer and the hook share one object reference), then stubs `Meteor.callAsync` to assert loading/data/error transitions and contextual feedback. It restores `Meteor.callAsync` in `afterEach`.
 
-**The MethodCall seam is tested in two halves.** The pure policy core is `tests/server/runMethodCall.test.ts` (no React, no DOM → runs in CI). It asserts the discriminated result `{ ok:true, data } | { ok:false, error }`, that `undefined` is a *void success* (not a failure), `(data) => string` success messages, the `message = err.error` / `description = clean err.reason` extraction (falling back to `err.message` when there is no reason), and `notify:false` silence. The thin React wiring is smoke-tested separately in `tests/client/hooks/useMethod.test.tsx` (browser-only). This is the deliberate "mirror DOM logic with a pure server test so CI guards it" doctrine — see also `drawerStackStore.test.ts` (server, no gate) vs `drawerStackHooks.test.tsx` (browser).
+**The MethodCall seam is tested in two halves.** The pure policy core is `tests/server/runMethodCall.test.ts` (no React, no DOM → runs in CI). It asserts the discriminated result `{ ok:true, data } | { ok:false, error }`, that `undefined` is a *void success* (not a failure), `(data) => string` success messages, the `message = err.error` / `description = clean err.reason` extraction (falling back to `err.message` when there is no reason), and `notify:false` silence. The thin React wiring is smoke-tested separately in `tests/client/hooks/useMethod.test.tsx` (browser-only). This is the deliberate "mirror DOM logic with a pure server test" doctrine, which keeps the logic guarded in a plain `npm test` — see also `drawerStackStore.test.ts` (server, no gate) vs `drawerStackHooks.test.tsx` (browser).
 
 **Circular-dep `require` pattern.** `server/crud.lib.ts` and `server/main.ts` form an init-time cycle, so tests that need `getCollection` import its *type* but load the *value* lazily via `require('../../server/crud.lib').getCollection` inside the test body, by which point all modules are initialized.
 
@@ -90,7 +90,7 @@ Fixture helpers (`tests/server/fixtures.ts`):
 |-----|-------|----------------------|
 | `typecheck` | `npm ci` → `npm run typecheck` (`tsc --noEmit`) | No (ambient `meteor/*` decls in `imports/types/meteor.d.ts` satisfy resolution) |
 | `lint` | `npm ci` → `npm run lint` (eslint) | No |
-| `mocha + e2e` | cache + install Meteor → `meteor npm ci` → `meteor npm test` → `npx playwright install --with-deps chromium` → `meteor npm run e2e` | Yes |
+| `mocha + e2e` | cache + install Meteor → `meteor npm ci` → `npx playwright install --with-deps chromium` → `meteor npm test` (server + client) → `meteor npm run e2e` | Yes |
 
 `typecheck` and `lint` run in parallel as fast pure-Node jobs. The `mocha + e2e` job runs the Mocha suite first, then e2e; the Playwright report (`e2e/playwright-report/`) and traces (`e2e/test-results/`) upload as artifacts on failure. The workflow token is `contents: read` only; `forbidOnly` and `workers: 1` are forced on by `process.env.CI`.
 
@@ -103,10 +103,10 @@ Fixture helpers (`tests/server/fixtures.ts`):
 | `tests/server/runMethodCall.test.ts`, `paletteScoring/Search/Recents`, `i18n.*`, `htmlSanitizer.test.ts` | server | pure unit (policy / pure logic) |
 | `tests/server/crudMethods.test.ts`, `permissions.test.ts`, `mutationPipeline.test.ts`, `*Methods.test.ts` | server | integration (real method handlers + DB via `callAs`) |
 | `tests/server/integrity*.test.ts`, `backupRestore.test.ts` | server | integration (FK graph, backup round-trips) |
-| `tests/client/**/*.test.tsx` | browser | component/hook integration (live DOM) — **not in CI** |
+| `tests/client/**/*.test.tsx` | browser | component/hook integration (live DOM) |
 | `e2e/tests/*.spec.ts` | Playwright | full-stack e2e (real browser + running app) |
 
-**Honest coverage picture.** The server tier is broad: it covers the CRUD factory, the mutation pipeline, RBAC/permissions, referential integrity (the largest single file, `integrity.test.ts`), backup/restore, sanitization, i18n invariants, the command palette, and per-feature method modules (members, registrations, settings, specializations, briefing templates). It does **not** approach line coverage of every server API; modules without a `*Methods.test.ts` rely on the shared CRUD-factory tests for their generated `.read/.insert/.update/.delete/.count/.options` behavior, and there is no coverage tooling wired in (no nyc/istanbul). The browser tier is small (three hook/component tests) and does not run in CI. The e2e tier has one spec per navigable view (23 specs) but is mostly happy-path CRUD round-trips, not exhaustive edge-case coverage. There is no `git`/snapshot-diff guard on translations beyond `i18n.invariants.test.ts`.
+**Honest coverage picture.** The server tier is broad: it covers the CRUD factory, the mutation pipeline, RBAC/permissions, referential integrity (the largest single file, `integrity.test.ts`), backup/restore, sanitization, i18n invariants, the command palette, and per-feature method modules (members, registrations, settings, specializations, briefing templates). It does **not** approach line coverage of every server API; modules without a `*Methods.test.ts` rely on the shared CRUD-factory tests for their generated `.read/.insert/.update/.delete/.count/.options` behavior, and there is no coverage tooling wired in (no nyc/istanbul). The browser tier is small (three hook/component test files). The e2e tier has one spec per navigable view (23 specs) but is mostly happy-path CRUD round-trips, not exhaustive edge-case coverage. There is no `git`/snapshot-diff guard on translations beyond `i18n.invariants.test.ts`.
 
 ## Adding a test
 
@@ -124,8 +124,8 @@ Fixture helpers (`tests/server/fixtures.ts`):
 
 1. Create `tests/client/**/<thing>.test.tsx` and wrap the whole body in `if (Meteor.isClient) { … }`.
 2. `require()` (do not `import`) the module under test and `react-dom/client` / `react-dom/test-utils`; render into a real DOM node inside `act()`.
-3. Add the import to `tests/main.ts`.
-4. Remember it runs **only** in `npm run test-app` (watch mode, browser open) — never in CI. If the logic needs a CI guard, mirror it in a pure server test (the `runMethodCall` / `drawerStackStore` pattern) or cover it with an e2e spec.
+3. Add the import to `tests/client/main.ts`.
+4. Run `TEST_BROWSER_DRIVER=playwright npm test`, or `npm run test-app` with a browser open.
 
 **E2E (Playwright) test:**
 
@@ -136,8 +136,8 @@ Fixture helpers (`tests/server/fixtures.ts`):
 
 ## Gotchas
 
-- **`npm test` does not run client tests.** Anything inside `if (Meteor.isClient)` is invisible to CI. Never rely on a browser-only test as a regression guard — mirror its logic in a pure server test or cover it with a Playwright spec.
-- **A new test file does nothing until it's imported in `tests/main.ts`** — and the imports are extension-less and alphabetical; preserve both.
+- **A plain `npm test` does not run client tests.** Anything inside `if (Meteor.isClient)` needs `TEST_BROWSER_DRIVER=playwright`, which CI sets. If the browser fails to launch, the driver hangs instead of failing, so the CI step has a timeout.
+- **A new test file does nothing until it's imported in `tests/main.ts` or `tests/client/main.ts`** — and the imports are extension-less and alphabetical; preserve both.
 - **Use `node:assert`, not Jest.** `expect().toBe()` / `.toThrow()` do not exist in the Mocha tier. (Playwright specs *do* use `expect`, but that's `@playwright/test`'s — a different API.)
 - **Server tests don't use a DDP connection.** Drive methods through `callAs` (`Meteor.server.method_handlers[...]`), not `Meteor.callAsync`, so you control `this.userId`.
 - **Clean up with the `test_` prefix.** Always create fixtures via the helpers and let `cleanupFixtures()` range-delete; ad-hoc docs with non-prefixed `_id`s leak across runs. Overriding `createTestUser({ _id })` opts out of the range delete — you then own cleanup.

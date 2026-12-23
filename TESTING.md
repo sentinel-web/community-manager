@@ -35,7 +35,7 @@ We follow the test pyramid approach, with more unit tests at the base and fewer 
 
 ```
         /\
-       /  \      E2E Tests (future)
+       /  \      E2E Tests (e2e/)
       /----\     - Full user flows
      /      \    - Browser automation
     /--------\   Integration Tests
@@ -48,12 +48,7 @@ We follow the test pyramid approach, with more unit tests at the base and fewer 
                    - Validation functions
 ```
 
-**Current Focus:** Unit tests for helper functions and validation logic
-
-**Future Expansion:**
-- Integration tests for Meteor methods and publications
-- Component tests for React components
-- E2E tests for critical user flows
+All three levels exist. See [Coverage Goals](#coverage-goals) for the current state.
 
 ---
 
@@ -401,20 +396,13 @@ describe('checkPermission', () => {
 
 ### React Hooks & Components (Client Tests)
 
-> ⚠️ **Client tests do not run in `npm test` or CI.** `meteor test --once` only
-> executes **server** tests; it ends with `RUNNING SERVER TESTS` and prints
-> `Load the app in a browser to run client tests, or set the
-> TEST_BROWSER_DRIVER environment variable.` We do not set that variable and no
-> headless browser is installed, so any test guarded by `if (Meteor.isClient)`
-> **never executes in CI** — it can only run in watch mode (`npm run test-app`)
-> with a browser open at `localhost:3000`.
+> **Client tests run in CI, but not in a plain `npm test`.** They need a browser:
+> CI sets `TEST_BROWSER_DRIVER=playwright`, which runs them headless in the
+> Chromium already installed for the e2e tests. Locally, run
+> `TEST_BROWSER_DRIVER=playwright npm test` (after `npx playwright install chromium`)
+> or open `localhost:3000` while `npm run test-app` is running.
 >
-> **Consequence:** never rely on a client-only test as a CI regression guard.
-> For logic that needs a DOM, mirror it with a **pure-logic server test** that
-> runs everywhere (see `drawerStackStore.test.ts`, which covers the same
-> behaviour as the DOM-rendering `drawerStackHooks.test.tsx` without a browser).
-> For real-browser behaviour that must be guarded in CI, use a Playwright e2e
-> test (`npm run e2e`) instead.
+> Prefer a pure-logic test where no DOM is needed: it runs in every `npm test`.
 
 Client tests render real components into a DOM using `react-dom/client` + `act()`,
 gated on `Meteor.isClient` so the server run skips them. Use `require()` (not
@@ -556,19 +544,21 @@ it('returns formatted output', () => {
 
 ### Current State
 
-| Category | Coverage | Status |
-|----------|----------|--------|
-| Color helpers | 100% | Complete |
-| Other helpers | 0% | Planned |
-| Validation functions | 0% | Planned |
-| Meteor methods | 0% | Planned |
-| Publications | 0% | Planned |
-| React components | 0% | Future |
-| E2E flows | 0% | Future |
+No coverage tool is configured, so this table lists what is tested, not percentages.
+
+| Category | Tests | Status |
+|----------|-------|--------|
+| Color helpers | `tests/helpers/colors/` | Covered |
+| Other helpers | `tests/helpers/{orbat,ranks,sorting,squads}/` | Covered |
+| Validation functions | `tests/server/validation.test.ts` | Covered |
+| Meteor methods | `tests/server/crudMethods.test.ts`, `tests/server/*Methods.test.ts` | Partial |
+| Publications | `tests/server/{rolesOwnPublication,readSecurityHardening,discordSecurity}.test.ts` | Partial |
+| React hooks and components | `tests/client/` | Partial (hooks only) |
+| E2E flows | `e2e/tests/` | One spec per view, mostly happy path |
 
 ### Target Coverage
 
-**Phase 1 (Current):** Helper functions
+**Phase 1:** Helper functions
 - All pure utility functions should have 100% coverage
 - Focus on edge cases and error handling
 

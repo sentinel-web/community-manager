@@ -1,6 +1,6 @@
 # PRD: Cmd+K Command Palette
 
-**Status:** Proposed
+**Status:** Implemented, except the Playwright test from phase 9
 **Author:** Oke Johannsen
 **Last updated:** 2026-05-10
 

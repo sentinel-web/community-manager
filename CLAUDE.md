@@ -218,9 +218,9 @@ try {
 
 ### Testing
 
-- Tests in `tests/` directory, imported through `tests/main.ts` (alphabetical order; imports drop the extension — Meteor's compiler-plugin chain resolves `.ts`)
+- Tests in `tests/` directory, imported through `tests/main.ts`, client tests through `tests/client/main.ts` (alphabetical order; imports drop the extension — Meteor's compiler-plugin chain resolves `.ts`)
 - Use Mocha with Node.js native `assert` module
-- Run with `npm test` (once) or `npm run test-app` (watch mode)
+- Run with `npm test` (once, server only), `TEST_BROWSER_DRIVER=playwright npm test` (once, server + client, as in CI) or `npm run test-app` (watch mode)
 - See [TESTING.md](TESTING.md) for comprehensive testing strategy and best practices
 
 ### Git

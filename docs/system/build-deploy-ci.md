@@ -93,7 +93,7 @@ Triggered on PRs to `main` and pushes to `main`. Three parallel jobs; for the sa
 |-----|---------------|--------------|---------|
 | `typecheck` | No (pure Node) | `npm ci` → `npm run typecheck` (`tsc --noEmit`) | 5 min |
 | `lint` | No (pure Node) | `npm ci` → `npm run lint` (`eslint .`) | 5 min |
-| `mocha + e2e` | Yes | install Meteor → `meteor npm test` → `playwright install --with-deps chromium` → `meteor npm run e2e` | 30 min |
+| `mocha + e2e` | Yes | install Meteor → `playwright install --with-deps chromium` → `meteor npm test` (server + client) → `meteor npm run e2e` | 30 min |
 
 The typecheck/lint jobs need **no Meteor binary**: `meteor/*` imports resolve through ambient declarations, so `tsc` runs in ~40 s with a warm npm cache. The slow job caches `~/.meteor` keyed on `hashFiles('.meteor/release')`, so a Meteor bump self-invalidates. On failure, the Playwright HTML report and traces upload as artifacts (7-day retention). The workflow token is `contents: read` only.
 
@@ -182,7 +182,7 @@ Two distinct paths seed the first login (`server/main.ts`, in `Meteor.startup`):
 - **`meteor build` needs `--include=dev`.** The rspack bundler is a devDependency; the meteor-base image's `NODE_ENV=production` otherwise omits it and the build dies with a misleading "Could not find rspack.config.js". (`Dockerfile:11-16`)
 - **Node 26 is pinned in ~6 uncoupled spots** (`engines.node`, Dockerfile, CI, setup scripts, README, deployment docs) with nothing enforcing agreement — bump them together, as the Meteor 3.5.2 upgrade had to. Don't trust `*-LTS`. `@types/node` stays on v20: it is deliberately older than the runtime, and raising it is a separate, breaking change.
 - **`ROOT_URL` must equal `https://$STACK_HOST` exactly** — Meteor requirement; the deploy workflow renders it that way, but a manual `.env` that mismatches breaks the app silently.
-- **`tests/` is intentionally not in `.dockerignore`** — `package.json` references `tests/main.ts` as `meteor.testModule` and Meteor resolves the path even in production builds. Removing it breaks `meteor build`.
+- **`tests/` is intentionally not in `.dockerignore`** — `package.json` references `tests/main.ts` and `tests/client/main.ts` as `meteor.testModule` and Meteor resolves the paths even in production builds. Removing it breaks `meteor build`.
 - **`.meteorignore` must exclude *all* of `e2e/`** — partial excludes leave Playwright's transient writes visible to Meteor HMR, triggering a mid-test `forceBrowserReload` that wipes form state and notifications.
 - **Don't run `npm test` while `meteor run` is up** — both share `.meteor/local`; the test run desyncs the dev server's method registry. Recover by restarting the dev server.
 - **The runtime stage uses `npm install`, not `npm ci`** — the Meteor server bundle ships no lockfile, so `npm ci` would fail.
