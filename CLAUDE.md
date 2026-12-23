@@ -23,7 +23,7 @@ Test user auto-created in development mode only: `admin` / `admin` (requires `NO
 
 ## Architecture
 
-This is a **Meteor.js 3.5+** full-stack application for managing ArmA III communities, using **React 19** with **Ant Design** and **MongoDB**.
+This is a **Meteor.js 3.6+** full-stack application for managing ArmA III communities, using **React 19** with **Ant Design** and **MongoDB**.
 
 ### Directory Structure
 
@@ -133,7 +133,7 @@ Two-way sync between the app and one Discord server (roles, events, sign-ups, re
 
 ## Deployment
 
-Docker + Traefik (production), Node 24, MongoDB 7. Full env vars and compose notes: [`docs/deployment.md`](docs/deployment.md).
+Docker + Traefik (production), Node 26, MongoDB 7. Full env vars and compose notes: [`docs/deployment.md`](docs/deployment.md).
 
 ## Key Dependencies
 

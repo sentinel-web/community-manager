@@ -5,7 +5,7 @@ $ErrorActionPreference = "Stop"
 
 # Node major the project targets. Keep in sync with Meteor's bundled Node
 # (`meteor node -v`), the Dockerfile, CI, and setup.sh's NodeSource pin.
-$NodeVersion = "22"
+$NodeVersion = "26"
 
 function Write-Header {
     Write-Host ""
@@ -80,8 +80,8 @@ function Install-NodeWithNvm {
         Write-Success "nvm-windows is already installed."
     }
 
-    # `nvm install 24` grabs the latest 24.x patch — floating within the major,
-    # mirroring the NodeSource `setup_24.x` line used in setup.sh.
+    # `nvm install 26` grabs the latest 26.x patch — floating within the major,
+    # mirroring the NodeSource `setup_26.x` line used in setup.sh.
     Write-Info "Installing and activating Node.js $NodeVersion..."
     nvm install $NodeVersion
     nvm use $NodeVersion

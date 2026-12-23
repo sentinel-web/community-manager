@@ -25,7 +25,7 @@ docker network create traefik            # once, if not present
 docker compose up -d
 ```
 
-- Multi-stage Dockerfile: builds the Meteor app, runs on Node 24.
+- Multi-stage Dockerfile: builds the Meteor app, runs on Node 26.
 - Requires the external `traefik` network (assumes a Traefik reverse proxy).
 - MongoDB 7 (pinned `mongo:7.0.43`) with health checks and a persistent volume, run as a **single-member replica set `rs0`**. Meteor ≥ 3.5 keeps live subscriptions current via change streams, which only exist on a replica set — on a standalone it silently falls back to polling every 10 s, with no error and no log line.
   - The replica-set keyfile is generated inside the container on first start and kept in the `mongo-config` volume (`/data/configdb/rs-keyfile`, mode 400, owner `mongodb`) — never on the host, never in the repo — because `deploy.sh` runs unprivileged and cannot `chown` a host file.
