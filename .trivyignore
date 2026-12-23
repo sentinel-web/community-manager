@@ -89,11 +89,22 @@ CVE-2024-47764
 CVE-2025-7339
 
 # Added 2026-12-22, re-audited 2026-12-23 for Meteor 3.6.4. Meteor 3.6.4 fixed the
-# vendored websocket-driver, proxy-addr, body-parser, compression and cross-spawn
-# CVEs; these packages are still bundled at the old versions. They are reachable
-# at runtime (mongo driver, email) — REMOVE each entry once a Meteor release
-# bundles the fixed version (mongodb >= 6.22.0, nodemailer >= 10.0.6,
-# source-map-js >= 1.2.2), then re-scan.
+# vendored proxy-addr, body-parser, compression and cross-spawn CVEs and the
+# top-level websocket-driver copies; the packages below are still bundled at the
+# old versions and are reachable at runtime (DDP websocket transport, mongo
+# driver, email). REMOVE each entry once a Meteor release bundles the fixed
+# version (sockjs' websocket-driver >= 0.8.3, mongodb >= 6.22.0,
+# nodemailer >= 10.0.6, source-map-js >= 1.2.2), then re-scan.
+
+# websocket-driver@0.7.5 (meteor/ddp-server -> sockjs, nested copy)
+CVE-2026-140000
+CVE-2026-140001
+CVE-2026-140002
+CVE-2026-140003
+CVE-2026-140004
+CVE-2026-140005
+CVE-2026-144302
+CVE-2026-144303
 
 # mongodb@6.16.0 (meteor/npm-mongo)
 CVE-2026-119179
