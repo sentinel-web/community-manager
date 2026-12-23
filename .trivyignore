@@ -116,3 +116,10 @@ CVE-2026-82662
 
 # source-map-js@1.2.1 (meteor/minifier-css)
 CVE-2026-93749
+
+# domutils@2.8.0 (meteor/minifier-css) and domutils@3.2.2 (htmlparser2 10, only
+# required by the dev-only @rsdoctor/rspack-plugin). CPU exhaustion on hostile
+# documents; the server sanitizer uses its own fixed copy (4.1.2). REMOVE once
+# both ship domutils >= 4.1.0.
+CVE-2026-145164
+CVE-2026-145165
