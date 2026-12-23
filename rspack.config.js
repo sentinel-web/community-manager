@@ -16,7 +16,5 @@ module.exports = defineConfig(Meteor => {
   if (Meteor.isServer) {
     return { externals: ['zlib-sync', 'bufferutil', 'utf-8-validate'] };
   }
-  // The bot is server-only. In test mode the client bundle still reaches
-  // server/main.ts through the test imports, so stub discord.js out there.
-  return { resolve: { alias: { 'discord.js': false } } };
+  return {};
 });

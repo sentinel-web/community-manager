@@ -1,11 +1,4 @@
-import './client/config.test';
-import './client/eventFilter.test';
-import './client/hooks/drawerStackHooks.test';
-import './client/hooks/drawerStackStore.test';
-import './client/hooks/useEntityForm.test';
-import './client/hooks/useMethod.test';
-import './client/hooks/useStableValue.test';
-import './client/sectionFilter.test';
+import './client/main';
 import './helpers/colors/getLegibleTextColor.test';
 import './helpers/colors/getLuminance.test';
 import './helpers/colors/hexToRgb.test';

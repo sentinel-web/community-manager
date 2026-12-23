@@ -50,7 +50,10 @@
       "client": "client/main.tsx",
       "server": "server/main.ts"
     },
-    "testModule": "tests/main.ts"
+    "testModule": {
+      "client": "tests/client/main.ts",
+      "server": "tests/main.ts"
+    }
   },
   "devDependencies": {
     "@eslint/css": "^0.14.1",
