@@ -20,8 +20,8 @@ async function expectStillPending(promise: Promise<unknown>): Promise<void> {
   promise.then(() => {
     resolved = true;
   });
-  await new Promise(r => setImmediate(r));
-  await new Promise(r => setImmediate(r));
+  await new Promise(r => setTimeout(r));
+  await new Promise(r => setTimeout(r));
   assert.strictEqual(resolved, false, 'expected promise to remain pending');
 }
 

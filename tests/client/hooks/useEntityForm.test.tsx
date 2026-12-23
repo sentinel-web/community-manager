@@ -119,7 +119,7 @@ if (Meteor.isClient) {
       await hook.unmount();
     });
 
-    it('inserts (calls <c>.insert with [payload]) and resolves the frame with the returned id when anonymous (even with a model id)', async () => {
+    it('inserts (calls <c>.insert with [payload]) and still resolves the frame with the model id when anonymous', async () => {
       stubUser(null);
       const seen: unknown[][] = [];
       stubCallAsync(async (name, ...args) => {
@@ -139,8 +139,8 @@ if (Meteor.isClient) {
         await hook.current.onFinish({ name: 'Charlie' });
       });
       assert.deepStrictEqual(seen, [['squads.insert', { name: 'Charlie' }]]);
-      // Anonymous always inserts, so the new id from the server is resolved.
-      assert.deepStrictEqual(hook.resolved, ['new-id']);
+      // The frame resolves with `model._id ?? data` (CONTEXT.md → EntityForm).
+      assert.deepStrictEqual(hook.resolved, ['sq1']);
       await hook.unmount();
     });
 
