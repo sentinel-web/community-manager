@@ -101,13 +101,18 @@ jobs:
       - name: Install npm dependencies
         run: meteor npm ci
 
-      - name: Mocha unit tests
-        run: meteor npm test
-
       # Playwright browser binaries + their system deps. The --with-deps flag
       # handles the Debian/Ubuntu apt installs Playwright needs (libnss3 etc).
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium
+
+      # TEST_BROWSER_DRIVER also runs the client tests, headless in Playwright's
+      # Chromium. The driver hangs if the browser fails to launch, hence the timeout.
+      - name: Mocha server + client tests
+        run: meteor npm test
+        timeout-minutes: 15
+        env:
+          TEST_BROWSER_DRIVER: playwright
 
       - name: Playwright e2e
         run: meteor npm run e2e

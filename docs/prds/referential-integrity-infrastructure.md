@@ -1,6 +1,6 @@
 # PRD: Referential Integrity Infrastructure
 
-**Status:** Proposed
+**Status:** Implemented
 **Author:** Oke Johannsen
 **Last updated:** 2026-05-10
 
