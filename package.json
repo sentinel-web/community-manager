@@ -28,9 +28,9 @@
     "@tiptap/pm": "^3.35.3",
     "@tiptap/react": "^3.35.3",
     "@tiptap/starter-kit": "^3.35.3",
-    "antd": "^6.7.4",
-    "bufferutil": "^4.1.0",
-    "discord.js": "^14.26.4",
+    "antd": "^6.7.5",
+    "bufferutil": "^4.3.0",
+    "discord.js": "^14.29.0",
     "dompurify": "^3.5.2",
     "fuse.js": "^7.4.2",
     "jszip": "^3.10.1",
@@ -42,7 +42,7 @@
     "recharts": "^3.7.0",
     "rrule": "^2.8.1",
     "sanitize-html": "^2.19.0",
-    "utf-8-validate": "^6.1.0",
+    "utf-8-validate": "^6.2.0",
     "zlib-sync": "^0.1.10"
   },
   "meteor": {
